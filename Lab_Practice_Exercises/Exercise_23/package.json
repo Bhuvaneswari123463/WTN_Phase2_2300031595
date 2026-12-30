@@ -1,0 +1,13 @@
+{
+  "name": "exercise-23-typescript-fundamentals",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/basics.js && node dist/student.js",
+    "test": "npm run build && npm start"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.2"
+  }
+}

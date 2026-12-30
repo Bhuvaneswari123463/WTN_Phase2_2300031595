@@ -1,0 +1,39 @@
+server:
+  port: 8080
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      default-filters:
+        - "DedupeResponseHeader=Access-Control-Allow-Origin Access-Control-Allow-Credentials, RETAIN_FIRST"
+      routes:
+        - id: students
+          uri: lb://student-service
+          predicates: ["Path=/api/students,/api/students/**"]
+          filters: [StripPrefix=1]
+        - id: courses
+          uri: lb://course-service
+          predicates: ["Path=/api/courses,/api/courses/**"]
+          filters: [StripPrefix=1]
+        - id: marks
+          uri: lb://marks-service
+          predicates: ["Path=/api/marks,/api/marks/**"]
+          filters: [StripPrefix=1]
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+    registry-fetch-interval-seconds: 5
+  instance:
+    prefer-ip-address: ${EUREKA_PREFER_IP:false}
+    hostname: ${EUREKA_HOSTNAME:localhost}
+app:
+  jwt:
+    secret: ${JWT_SECRET:dev-only-change-this-signing-secret-32-bytes}
+  admin:
+    password: ${ADMIN_PASSWORD:admin-demo}
+  faculty:
+    password: ${FACULTY_PASSWORD:faculty-demo}
+  student:
+    password: ${STUDENT_PASSWORD:student-demo}
