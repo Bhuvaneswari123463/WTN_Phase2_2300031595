@@ -1,0 +1,7 @@
+package com.learnsphere.user.entity;
+
+public enum ApprovalStatus {
+    PENDING,
+    APPROVED,
+    REJECTED
+}

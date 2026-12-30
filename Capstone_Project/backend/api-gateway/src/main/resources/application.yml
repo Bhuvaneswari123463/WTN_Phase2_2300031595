@@ -1,0 +1,158 @@
+server:
+  port: ${API_GATEWAY_PORT:8080}
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      server:
+        webflux:
+          discovery:
+            locator:
+              enabled: false
+              lower-case-service-id: true
+          httpclient:
+            connect-timeout: ${GATEWAY_CONNECT_TIMEOUT_MS:3000}
+            response-timeout: ${GATEWAY_RESPONSE_TIMEOUT:15s}
+          routes:
+            - id: auth-service
+              uri: lb://auth-service
+              predicates:
+                - Path=/api/auth/**
+            # Zero-cycle orchestration: admin status/approval actions stay single-source-of-truth
+            # in auth-service, which syncs user-service one way (auth-service -> user-service).
+            - id: user-admin-approval-to-auth
+              uri: lb://auth-service
+              predicates:
+                - Path=/api/users/admin/{id}/approval
+                - Method=PATCH
+              filters:
+                - RewritePath=/api/users/admin/(?<id>[^/]+)/approval, /api/auth/admin/accounts/$\{id}/instructor-approval
+            - id: user-admin-status-to-auth
+              uri: lb://auth-service
+              predicates:
+                - Path=/api/users/admin/{id}/status
+                - Method=PATCH
+              filters:
+                - RewritePath=/api/users/admin/(?<id>[^/]+)/status, /api/auth/admin/accounts/$\{id}/status
+            - id: user-service
+              uri: lb://user-service
+              predicates:
+                - Path=/api/users/**
+            - id: course-service
+              uri: lb://course-service
+              predicates:
+                - Path=/api/courses/**
+            - id: enrollment-service
+              uri: lb://enrollment-service
+              predicates:
+                - Path=/api/enrollments/**
+            - id: content-service
+              uri: lb://content-service
+              predicates:
+                - Path=/api/content/**
+            - id: assessment-service
+              uri: lb://assessment-service
+              predicates:
+                - Path=/api/assessments/**
+            - id: certificate-service
+              uri: lb://certificate-service
+              predicates:
+                - Path=/api/certificates/**
+
+learnsphere:
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:3000}
+    allowed-methods:
+      - GET
+      - POST
+      - PUT
+      - PATCH
+      - DELETE
+      - OPTIONS
+    allowed-headers:
+      - Authorization
+      - Content-Type
+      - X-Correlation-Id
+      - Idempotency-Key
+      - X-CSRF-Token
+    exposed-headers:
+      - X-Correlation-Id
+      - Content-Disposition
+    allow-credentials: true
+    max-age-seconds: 3600
+  security:
+    jwt:
+      enabled: ${JWT_VALIDATION_ENABLED:true}
+      secret: ${JWT_SECRET:}
+      issuer: ${JWT_ISSUER:learnsphere-auth}
+      audience: ${JWT_AUDIENCE:learnsphere-api}
+      public-routes:
+        - method: POST
+          pattern: /api/auth/register
+        - method: POST
+          pattern: /api/auth/login
+        - method: POST
+          pattern: /api/auth/refresh
+        - method: POST
+          pattern: /api/auth/logout
+        - method: POST
+          pattern: /api/auth/forgot-password
+        - method: POST
+          pattern: /api/auth/reset-password
+        - method: GET
+          pattern: /api/users/instructors/**
+        - method: GET
+          pattern: /api/courses
+        - method: GET
+          pattern: /api/courses/categories/**
+        - method: GET
+          pattern: /api/courses/*/reviews
+        - method: GET
+          pattern: /api/enrollments/courses/*/reviews
+        - method: GET
+          pattern: /api/content/public/**
+        - method: GET
+          pattern: /api/certificates/verify/**
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_SERVER_URL:http://localhost:8761/eureka/}
+    register-with-eureka: true
+    fetch-registry: true
+    registry-fetch-interval-seconds: 5
+  instance:
+    prefer-ip-address: true
+    instance-id: ${spring.application.name}:${server.port}:${random.value}
+    lease-renewal-interval-in-seconds: 10
+    lease-expiration-duration-in-seconds: 30
+    health-check-url-path: /actuator/health
+    status-page-url-path: /actuator/info
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: when_authorized
+      probes:
+        enabled: true
+  info:
+    env:
+      enabled: true
+
+info:
+  app:
+    name: LearnSphere API Gateway
+    description: Spring Cloud Gateway WebFlux edge router
+
+logging:
+  level:
+    com.learnsphere.gateway: ${LOG_LEVEL:INFO}
+    org.springframework.cloud.gateway: INFO
+  pattern:
+    console: "%d{yyyy-MM-dd'T'HH:mm:ss.SSSXXX} %-5level [%X{correlationId:-}] %logger{36} - %msg%n"
