@@ -3,9 +3,9 @@
 ## Overview
 Complete, verified implementation of all **32 Wipro TalentNext (WTN) Phase 2 Hands-On Lab Practice Exercises** covering Backend (Spring Boot, Spring Data JPA, Microservices, Netflix Eureka, Spring Cloud Gateway, Resilience4J, Apache Kafka, OpenAPI, JUnit/Mockito), Frontend (React JS, TypeScript, Angular 20, Angular Material), and Node.js.
 
-- **Student Name:** `[YOUR_NAME]`
-- **Roll Number:** `[YOUR_ROLL_NUMBER]`
-- **Repository:** `WTN_Phase2_[YOUR_ROLL_NUMBER]`
+- **Student Name:** `Thota Bhuvaneswari`
+- **Roll Number:** `2300031595`
+- **Repository:** `WTN_Phase2_2300031595`
 
 > **Note:** The Capstone Project is excluded from this repository and will be maintained separately.
 
